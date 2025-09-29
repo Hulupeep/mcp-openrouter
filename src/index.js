@@ -79,7 +79,7 @@ class OpenRouterMCP {
       tools: [
         {
           name: 'list_models',
-          description: 'List all available models with optional filtering',
+          description: 'List available models with optional filtering and pagination. Returns max 50 models by default to stay within token limits.',
           inputSchema: {
             type: 'object',
             properties: {
@@ -114,6 +114,16 @@ class OpenRouterMCP {
                 description: 'Sort order',
                 enum: ['asc', 'desc'],
                 default: 'asc'
+              },
+              limit: {
+                type: 'number',
+                description: 'Maximum number of models to return (default: 50, max: 200)',
+                default: 50
+              },
+              offset: {
+                type: 'number',
+                description: 'Number of models to skip for pagination (default: 0)',
+                default: 0
               }
             }
           }
@@ -360,7 +370,14 @@ class OpenRouterMCP {
       });
     }
 
-    const formatted = models.map(m => ({
+    // Apply pagination
+    const totalCount = models.length;
+    const limit = Math.min(args.limit || 50, 200); // Max 200 to prevent token overflow
+    const offset = args.offset || 0;
+    const paginatedModels = models.slice(offset, offset + limit);
+    const hasMore = (offset + limit) < totalCount;
+
+    const formatted = paginatedModels.map(m => ({
       id: m.id,
       name: m.name,
       provider: this.extractProvider(m.id),
@@ -381,7 +398,12 @@ class OpenRouterMCP {
       content: [{
         type: 'text',
         text: JSON.stringify({
+          total_count: totalCount,
           count: formatted.length,
+          offset: offset,
+          limit: limit,
+          has_more: hasMore,
+          next_offset: hasMore ? offset + limit : null,
           models: formatted
         }, null, 2)
       }]
