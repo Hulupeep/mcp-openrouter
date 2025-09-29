@@ -54,7 +54,58 @@ npm install
 npm test
 ```
 
-### Add to Claude Desktop
+### Add to Claude Code
+
+The easiest way to add this server is using the `claude mcp add` command:
+
+```bash
+# Navigate to the project directory
+cd /path/to/mcp-openrouter
+
+# Add the MCP server (use absolute path)
+claude mcp add openrouter -- node $(pwd)/src/index.js
+```
+
+**That's it!** The server is now available in Claude Code.
+
+#### Scope Options
+
+You can configure where the server is available:
+
+```bash
+# Add for current project only (default)
+claude mcp add openrouter -- node $(pwd)/src/index.js
+
+# Add for all your projects (user scope)
+claude mcp add --scope user openrouter -- node $(pwd)/src/index.js
+
+# Add to share with your team (project scope - creates .mcp.json)
+claude mcp add --scope project openrouter -- node $(pwd)/src/index.js
+```
+
+#### Verify Installation
+
+Check that your server is installed:
+
+```bash
+# List all MCP servers
+claude mcp list
+
+# Get details for this server
+claude mcp get openrouter
+```
+
+#### Remove Server
+
+If needed, you can remove the server:
+
+```bash
+claude mcp remove openrouter
+```
+
+### Add to Claude Desktop (Alternative)
+
+If you prefer to use Claude Desktop, you can manually edit the config file:
 
 #### macOS
 Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
